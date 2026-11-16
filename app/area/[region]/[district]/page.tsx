@@ -1,4 +1,3 @@
-
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,10 +20,6 @@ type PageProps = {
 
 export const dynamicParams = false;
 
-/* =========================================
-   정적 지역 페이지 생성
-========================================= */
-
 export function generateStaticParams() {
   return getAllDistricts().map((item) => ({
     region: item.regionSlug,
@@ -32,296 +27,485 @@ export function generateStaticParams() {
   }));
 }
 
-/* =========================================
-   기본 설정
-========================================= */
+/* =========================================================
+   이미지
+========================================================= */
 
-const PHONE = SITE.phone;
-const PHONE_HREF = SITE.phoneHref;
-
-const container = {
-  maxWidth: 1100,
-  margin: "0 auto",
-  padding: "0 20px",
-};
-
-const grid = {
-  display: "grid",
-  gridTemplateColumns:
-    "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
-  gap: 16,
-};
-
-/* =========================================
-   실제 보유한 참고 이미지
-   지역별 실제 시공으로 오인되지 않도록 표시
-========================================= */
-
-const IMAGES = {
-  kitchen: {
+const CASE_IMAGES = [
+  {
     src: "/ECAD3A3D-6C53-43BF-A443-01A321496AE2.png",
-    alt: "주방후드 교체 참고 이미지",
-    title: "주방후드 교체 참고",
+    alt: "주방후드 교체 참고 사례",
+    caption: "주방후드 교체 참고 이미지",
   },
-  home: {
+  {
     src: "/12B08037-6AD2-4EF2-AB3F-2F9FAA2EE6A2.png",
     alt: "가정용 주방후드 교체 참고 이미지",
-    title: "가정용 후드 교체 참고",
+    caption: "가정용 주방후드 교체 참고 이미지",
   },
-  island: {
+  {
     src: "/310B47AA-B344-4A17-9160-AC277DBF595E.png",
     alt: "아일랜드후드 교체 참고 이미지",
-    title: "아일랜드후드 교체 참고",
+    caption: "아일랜드후드 교체 참고 이미지",
   },
-  chimney: {
+  {
     src: "/10D74E67-C29E-41AD-85D7-64D8092D6C4D.png",
     alt: "침니후드 교체 참고 이미지",
-    title: "침니후드 교체 참고",
-  },
-};
-
-/* =========================================
-   서비스별 전문 콘텐츠
-========================================= */
-
-const HOOD_GUIDES = [
-  {
-    id: "built-in",
-    title: "빌트인 주방후드",
-    summary:
-      "상부장 내부에 매립되거나 가구와 일체형으로 설치되는 후드입니다.",
-    inspection:
-      "기존 제품의 폭뿐 아니라 상부장 내부 깊이, 높이, 고정 위치와 배기구 방향을 확인해야 합니다.",
-    caution:
-      "제품 외형 크기가 같아도 매립 치수나 고정 구조가 다르면 가구 가공이 필요할 수 있습니다.",
-  },
-  {
-    id: "slim",
-    title: "슬림후드 · 후황",
-    summary:
-      "일반적인 가정용 주방가구 하단에 설치되는 얇은 형태의 환기후드입니다.",
-    inspection:
-      "제품 폭, 상부장 하부 고정 방식, 배기구 위치와 전원 연결 조건을 확인합니다.",
-    caution:
-      "기존 제품과 새 제품의 배기구 위치가 다르면 덕트 연결 방식이 달라질 수 있습니다.",
-  },
-  {
-    id: "island",
-    title: "아일랜드후드",
-    summary:
-      "조리대가 주방 중앙에 있는 구조에서 천장에 고정하는 형태의 후드입니다.",
-    inspection:
-      "천장 내부 고정 구조, 배기덕트 경로, 전원 위치, 제품 설치 높이를 확인합니다.",
-    caution:
-      "천장 마감재만으로 제품을 지지할 수 없으므로 적절한 고정 구조를 확인해야 합니다.",
-  },
-  {
-    id: "chimney",
-    title: "침니후드 · 데코후드",
-    summary:
-      "벽면에 고정하고 배기덕트를 장식 커버로 감싸는 형태의 후드입니다.",
-    inspection:
-      "벽면 고정 상태, 후드 폭, 배기구 위치, 장식 커버 높이를 확인합니다.",
-    caution:
-      "기존 고정 구멍과 새 제품의 브래킷 위치가 다를 수 있어 설치면 점검이 필요합니다.",
+    caption: "침니후드 교체 참고 이미지",
   },
 ] as const;
 
-/* =========================================
-   실제 사용 환경별 문제 해결 안내
-========================================= */
+/* =========================================================
+   고정 랜덤
+========================================================= */
 
-const SYMPTOM_GUIDES = [
+function hashString(value: string) {
+  let hash = 0;
+
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+
+  return hash;
+}
+
+function pick<T>(
+  items: readonly T[],
+  seed: number,
+  offset = 0
+): T {
+  return items[(seed + offset) % items.length];
+}
+
+function rotate<T>(
+  items: readonly T[],
+  amount: number
+): T[] {
+  if (!items.length) return [];
+
+  const index = amount % items.length;
+
+  return [
+    ...items.slice(index),
+    ...items.slice(0, index),
+  ];
+}
+
+/* =========================================================
+   SEO TITLE
+
+   구조 자체를 여러 방식으로 생성
+========================================================= */
+
+const TITLE_STARTS = [
+  (name: string) => `${name} 주방후드 교체`,
+  (name: string) => `${name} 렌지후드 교체`,
+  (name: string) => `${name} 후드 교체`,
+  (name: string) => `${name} 주방 후드 교체`,
+  (name: string) => `${name} 후황·렌지후드 교체`,
+  (name: string) => `${name} 가정용 후드 교체`,
+  (name: string) => `${name} 주방 환기후드 교체`,
+  (name: string) => `${name} 렌지후드·후황 교체`,
+];
+
+const TITLE_ENDS = [
+  "렌지후드·후황 상담",
+  "빌트인·슬림후드 안내",
+  "침니·아일랜드후드 상담",
+  "가정용 후드 설치 상담",
+  "주방후드 전문 상담",
+  "후드 종류별 교체 안내",
+  "기존 후드 교체 상담",
+  "빌트인·통후드 교체",
+  "후드 설치조건 확인",
+  "주방 환기후드 상담",
+  "렌지후드 설치 안내",
+  "후황·빌트인후드 상담",
+];
+
+function buildTitle(
+  name: string,
+  seed: number
+) {
+  const start =
+    pick(TITLE_STARTS, seed, 1)(name);
+
+  const end =
+    pick(TITLE_ENDS, seed, 7);
+
+  return `${start} | ${end}`;
+}
+
+/* =========================================================
+   H1
+
+   검색결과 title과 페이지 H1도 똑같이 복붙하지 않음
+========================================================= */
+
+const H1_TEMPLATES = [
+  (name: string) =>
+    `${name} 주방후드 교체`,
+
+  (name: string) =>
+    `${name} 렌지후드 교체 상담`,
+
+  (name: string) =>
+    `${name} 후드 교체 안내`,
+
+  (name: string) =>
+    `${name} 주방 환기후드 교체`,
+
+  (name: string) =>
+    `${name} 후황·주방후드 교체`,
+
+  (name: string) =>
+    `${name} 가정용 후드 교체`,
+
+  (name: string) =>
+    `${name} 렌지후드·주방후드 교체`,
+
+  (name: string) =>
+    `${name} 오래된 후드 교체`,
+
+  (name: string) =>
+    `${name} 주방후드 교체 상담`,
+
+  (name: string) =>
+    `${name} 후드 교체 전문 상담`,
+];
+
+/* =========================================================
+   HERO 보조문구
+========================================================= */
+
+const HERO_SUBTITLES = [
+  "렌지후드 · 후황 · 빌트인후드 교체",
+  "주방후드 · 슬림후드 · 통후드 교체",
+  "렌지후드 · 침니후드 · 아일랜드후드",
+  "기존 후드 철거부터 새 제품 설치 상담까지",
+  "후드 규격 · 배기덕트 · 설치구조 확인",
+  "가정용 주방후드 교체 상담",
+];
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+const DESCRIPTION_STARTS = [
+  (name: string) =>
+    `${name} 주방후드 교체 상담.`,
+
+  (name: string) =>
+    `${name} 렌지후드 교체 안내.`,
+
+  (name: string) =>
+    `${name} 후드 교체가 필요하다면 확인해 보세요.`,
+
+  (name: string) =>
+    `${name} 가정용 주방후드 교체 안내.`,
+
+  (name: string) =>
+    `${name} 렌지후드·후황 교체 상담.`,
+
+  (name: string) =>
+    `${name} 주방 환기후드 교체 상담.`,
+];
+
+const DESCRIPTION_ENDS = [
+  "기존 제품 모델명과 가로 폭, 배기덕트와 설치 구조를 확인합니다.",
+  "슬림·빌트인·통후드부터 침니·아일랜드후드까지 설치 조건을 확인합니다.",
+  "기존 후드 사진과 제품 규격을 확인해 교체 가능한 형태를 안내합니다.",
+  "상부장 구조와 배기 연결 상태를 확인해 교체 방법을 상담합니다.",
+  "모델명과 설치 공간을 확인해 새 후드의 호환 여부를 검토합니다.",
+  "후드 종류와 기존 고정 방식, 배기구 위치를 함께 확인합니다.",
+];
+
+function buildDescription(
+  name: string,
+  seed: number
+) {
+  return `${
+    pick(
+      DESCRIPTION_STARTS,
+      seed,
+      4
+    )(name)
+  } ${
+    pick(
+      DESCRIPTION_ENDS,
+      seed,
+      11
+    )
+  }`;
+}
+
+/* =========================================================
+   INTRO
+========================================================= */
+
+const INTRO_TEMPLATES = [
+  (location: string) =>
+    `${location}에서 주방후드를 교체하려면 먼저 현재 제품의 모델명과 가로 폭을 확인하는 것이 좋습니다. 같은 폭의 제품이라도 상부장 내부 공간이나 배기덕트 위치에 따라 설치 방법이 달라질 수 있습니다.`,
+
+  (location: string) =>
+    `${location}에서 렌지후드나 후황을 교체할 때는 제품 디자인만 보기보다 기존 설치 상태를 먼저 살펴보는 것이 중요합니다. 후드의 고정 방식과 배기 연결 구조를 함께 확인해야 합니다.`,
+
+  (location: string) =>
+    `${location}의 오래된 주방후드는 제품 형태에 따라 교체 방법이 달라질 수 있습니다. 슬림형인지 빌트인형인지, 벽면형 또는 천장형인지부터 확인하는 것이 좋습니다.`,
+
+  (location: string) =>
+    `${location} 주방후드 교체 상담은 기존 제품 사진을 확인하는 것부터 시작합니다. 후드 폭과 상부장 구조, 배기구 위치를 확인하면 교체 가능한 제품 형태를 판단하는 데 도움이 됩니다.`,
+
+  (location: string) =>
+    `${location}에서 후드를 새 제품으로 바꾸려면 기존 제품 철거뿐 아니라 새 후드가 현재 주방 구조와 맞는지도 확인해야 합니다. 특히 배기덕트의 위치와 설치 공간이 중요합니다.`,
+
+  (location: string) =>
+    `${location} 주거공간에는 슬림후드와 빌트인후드부터 침니형·아일랜드형까지 다양한 제품이 설치될 수 있습니다. 제품 종류별로 필요한 설치 조건도 서로 다릅니다.`,
+
+  (location: string) =>
+    `${location} 후드 교체를 준비할 때는 현재 설치 상태를 먼저 파악하는 것이 좋습니다. 제품 모델명과 설치 폭, 배기 연결 상태가 확인되면 상담도 훨씬 수월합니다.`,
+
+  (location: string) =>
+    `${location}에서 주방후드 교체를 알아본다면 비슷한 모양의 제품을 바로 구매하기보다 기존 후드의 규격과 고정 구조부터 확인해 주세요.`,
+];
+
+/* =========================================================
+   상세 설명
+========================================================= */
+
+const DETAIL_TEMPLATES = [
+  (name: string) =>
+    `${name} 후드 교체 상담 시 제품 전체 사진과 라벨 사진을 준비하면 좋습니다. 기존 설치 상태가 확인되면 새 제품 형태와 예상 작업 범위를 검토하기 쉽습니다.`,
+
+  (name: string) =>
+    `${name} 주방후드 교체에서는 브랜드보다 실제 설치 규격이 중요합니다. 제품 폭과 배기 연결 방식이 맞는 경우 다른 브랜드 제품도 검토할 수 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 기존 상부장을 유지하면서 후드를 바꾸는 경우에는 내부 공간을 확인해야 합니다. 빌트인과 슬림형 제품은 가구 구조에 따라 설치 가능 여부가 달라집니다.`,
+
+  (name: string) =>
+    `${name} 렌지후드 교체 과정에서는 기존 제품 철거 후 배기덕트와 전원 상태를 확인합니다. 현장 구조에 따라 필요한 작업 범위는 달라질 수 있습니다.`,
+
+  (name: string) =>
+    `${name} 후드 교체 전 제품 모델명을 확인해 두면 새 후드를 비교하기 좋습니다. 모델명을 확인하기 어렵다면 제품 전체 사진과 가로 폭도 도움이 됩니다.`,
+
+  (name: string) =>
+    `${name} 주방후드 상담에서는 후드 자체뿐 아니라 설치 공간까지 함께 확인합니다. 침니형과 아일랜드형은 벽면 또는 천장 구조 확인도 중요합니다.`,
+];
+
+/* =========================================================
+   상담 사례 시작
+========================================================= */
+
+const CONSULT_STARTS = [
+  (name: string) =>
+    `${name}에서 “후드를 켜면 소음이 너무 커지고 흡입도 예전 같지 않다”는 내용으로 교체 가능 여부를 문의하는 경우가 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “후드 전원은 들어오는데 팬이 정상적으로 작동하지 않는다”는 문의로 상담이 시작되는 경우가 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “주방 인테리어를 하면서 오래된 후드도 함께 새 제품으로 교체하고 싶다”는 문의가 들어오기도 합니다.`,
+
+  (name: string) =>
+    `${name}에서 “기존 후드와 같은 크기의 제품으로 교체할 수 있는지” 확인을 요청하는 경우가 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “기름때가 많고 오래 사용해 새 후드로 바꾸고 싶다”는 내용으로 교체 상담을 요청하는 경우가 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “오래된 후황을 요즘 사용하는 렌지후드로 바꿀 수 있는지” 문의하는 경우도 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “모델명을 모르는데 제품 사진만 보내도 상담이 가능한지” 문의하는 경우가 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “후드는 작동하지만 조리 냄새가 잘 빠지지 않는 것 같다”며 교체 여부를 확인하는 경우가 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “상부장은 그대로 사용하면서 빌트인후드만 바꾸고 싶다”는 문의가 들어오기도 합니다.`,
+
+  (name: string) =>
+    `${name}에서 “기존 침니후드가 오래돼 새 제품으로 교체하고 싶다”며 설치 조건을 문의하는 경우가 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “아일랜드후드를 바꿀 때 기존 천장 구조를 그대로 사용할 수 있는지” 상담을 요청하는 경우가 있습니다.`,
+
+  (name: string) =>
+    `${name}에서 “후드 조명이 켜지지 않고 작동 상태도 좋지 않아 전체 교체를 고민하고 있다”는 문의가 들어오기도 합니다.`,
+];
+
+/* =========================================================
+   상담 확인
+========================================================= */
+
+const CONSULT_MIDDLES = [
+  "먼저 현재 설치된 후드 전체 사진과 제품 라벨을 확인합니다. 사진을 통해 기존 제품 형태와 주변 주방가구 구조를 살펴봅니다.",
+
+  "상담에서는 기존 후드의 가로 폭과 설치 형태를 확인하고 상부장 내부 공간과 배기덕트 연결 상태를 함께 살펴봅니다.",
+
+  "기존 제품 사진을 기준으로 후드 형태와 설치 공간을 확인한 뒤 현재 배기 연결을 사용할 수 있는지도 검토합니다.",
+
+  "제품 모델명이 확인되면 규격을 먼저 살펴보고, 모델명을 찾기 어렵다면 제품 사진과 실제 가로 폭을 기준으로 확인합니다.",
+
+  "후드 자체뿐 아니라 주변 상부장이나 벽면, 천장 구조도 함께 확인합니다. 제품 형태에 따라 필요한 설치 조건이 다르기 때문입니다.",
+
+  "현재 제품의 고정 방식과 배기 연결 방향을 확인하면 새 제품 설치 시 추가 작업이 필요한지 검토하는 데 도움이 됩니다.",
+];
+
+/* =========================================================
+   작업 안내
+========================================================= */
+
+const WORK_DETAILS = [
+  "교체 작업은 기존 후드를 분리한 뒤 배기덕트와 전원 상태를 확인하고 새 제품을 고정한 후 배기 연결과 작동 상태를 점검하는 순서로 진행합니다.",
+
+  "기존 제품 철거 후 상부장 내부와 배기구를 확인하고 설치 공간에 맞춰 새 후드를 고정한 뒤 덕트를 연결합니다.",
+
+  "기존 후드를 분리한 다음 고정 위치와 배기 연결부를 확인하고 새 제품이 설치 공간에 맞는지 살핀 후 설치합니다.",
+
+  "기존 제품을 제거한 뒤 설치면과 배기덕트 위치를 확인하고 새 후드를 설치합니다. 마지막에는 팬 작동과 배기 상태를 확인합니다.",
+
+  "새 후드를 설치하기 전 기존 제품 철거와 내부 구조 확인을 먼저 진행합니다. 이후 제품 고정과 배기 연결, 전원 및 작동 상태를 점검합니다.",
+];
+
+/* =========================================================
+   상담 마무리
+========================================================= */
+
+const CONSULT_ENDS = [
+  "비슷한 형태의 후드 교체를 알아보고 있다면 기존 후드 전체 사진과 모델명, 설치 지역을 함께 알려주시면 상담에 도움이 됩니다.",
+
+  "교체 상담 전 후드 전체 모습과 제품 라벨, 가로 폭을 확인해 두면 제품 형태를 파악하기 좋습니다.",
+
+  "현재 후드 종류를 정확히 몰라도 전체 사진과 설치 공간이 보이는 사진을 준비하면 기본적인 설치 형태를 확인할 수 있습니다.",
+
+  "후드 구매부터 먼저 하기보다는 기존 설치 상태와 규격을 확인한 뒤 제품을 결정하는 것이 좋습니다.",
+
+  "비슷해 보이는 후드라도 설치 방법이 다를 수 있으므로 제품 규격과 배기 구조를 먼저 확인하는 것이 중요합니다.",
+];
+
+/* =========================================================
+   카드 데이터
+========================================================= */
+
+const HOOD_TYPES = [
   {
-    title: "후드 흡입력이 약해진 경우",
-    description:
-      "필터 오염, 배기덕트 막힘, 팬 성능 저하 등 여러 원인이 있을 수 있습니다. 후드 전체를 교체하기 전에 필터와 배기 경로를 함께 확인하는 것이 좋습니다.",
-    check:
-      "필터 청소 여부, 팬 회전 상태, 배기 연결부",
+    title: "주방후드 · 렌지후드",
+    text:
+      "일반 가정용 후드는 제품 가로 폭과 고정 구조, 배기 연결 상태를 확인합니다.",
   },
   {
-    title: "후드에서 큰 소음이 발생하는 경우",
-    description:
-      "모터나 팬의 이상뿐 아니라 제품 고정 상태, 덕트 진동으로도 소음이 발생할 수 있습니다. 소음의 원인을 확인한 후 수리 또는 교체를 판단해야 합니다.",
-    check:
-      "소음 발생 위치, 팬 상태, 고정 부위",
+    title: "후황 · 슬림후드",
+    text:
+      "상부장 하부 또는 내부 설치 공간과 기존 배기구 위치를 확인합니다.",
   },
   {
-    title: "후드 전원이 들어오지 않는 경우",
-    description:
-      "전원 공급이나 스위치, 내부 부품 문제일 수 있습니다. 전기적인 이상이 의심되면 임의로 분해하지 말고 전문가의 점검을 받아야 합니다.",
-    check:
-      "전원 공급 상태, 제품 모델명, 증상",
+    title: "빌트인후드",
+    text:
+      "주방가구 내부 공간과 기존 제품 규격을 확인한 뒤 교체 가능 여부를 검토합니다.",
   },
   {
-    title: "오래된 후황을 교체하려는 경우",
-    description:
-      "기존 제품과 같은 모델이 단종되었더라도 설치 공간과 배기 규격이 맞는 대체 제품을 검토할 수 있습니다.",
-    check:
-      "기존 후드 폭, 상부장 구조, 배기구 위치",
+    title: "통후드",
+    text:
+      "기존 제품 폭과 상부장 구조, 배기 연결 방향을 확인합니다.",
+  },
+  {
+    title: "침니후드",
+    text:
+      "벽면 고정 위치와 설치 높이, 배기덕트 구조를 확인합니다.",
+  },
+  {
+    title: "아일랜드후드",
+    text:
+      "천장 고정 구조와 전원, 배기 연결 위치를 함께 확인합니다.",
   },
 ];
 
-/* =========================================
-   주거 형태별 설치 조건
-========================================= */
-
-const HOUSING_GUIDES = [
+const CHECKS = [
   {
-    title: "아파트 주방후드",
-    description:
-      "상부장 구조와 기존 배기덕트 연결 상태를 확인합니다. 공동주택에서는 기존 배기 경로와 역류방지 장치 등의 상태도 검토할 필요가 있습니다.",
+    title: "제품 모델명",
+    text:
+      "후드 하단 또는 필터 안쪽 라벨의 모델명을 확인해 주세요.",
   },
   {
-    title: "빌라 · 다세대주택 후드",
-    description:
-      "주방가구 구조와 배기구 위치가 현장마다 다를 수 있습니다. 기존 설치 공간과 외부 배기 연결 방식을 확인합니다.",
+    title: "가로 폭",
+    text:
+      "현재 후드와 설치 공간의 가로 폭을 확인합니다.",
   },
   {
-    title: "단독주택 주방후드",
-    description:
-      "외벽 또는 천장 방향으로 연결된 배기 경로와 덕트 상태, 제품 고정 위치를 함께 검토합니다.",
-  },
-];
-
-/* =========================================
-   상담 전 체크리스트
-========================================= */
-
-const CHECKLIST = [
-  {
-    title: "기존 제품 모델명",
-    description:
-      "후드 하단이나 필터 안쪽의 제품 라벨을 확인해 주세요. 모델명은 제품 규격과 설치 방식을 파악하는 데 도움이 됩니다.",
+    title: "배기덕트",
+    text:
+      "배기구 방향과 기존 덕트 연결 상태를 살펴봅니다.",
   },
   {
-    title: "후드 가로 폭",
-    description:
-      "기존 제품의 가로 폭과 실제 설치 공간을 확인해 주세요. 폭이 같아도 고정 구조가 다를 수 있습니다.",
+    title: "상부장 구조",
+    text:
+      "빌트인·슬림형 제품은 가구 내부 공간 확인이 중요합니다.",
   },
   {
-    title: "상부장 또는 설치면",
-    description:
-      "빌트인형은 가구 내부 공간, 침니형은 벽면, 아일랜드형은 천장 고정 구조를 확인해야 합니다.",
+    title: "벽면 구조",
+    text:
+      "침니형 후드는 벽면 고정 위치와 설치 높이를 확인합니다.",
   },
   {
-    title: "배기덕트 연결",
-    description:
-      "배기구 방향과 덕트 규격, 연결 상태에 따라 설치 방법이나 추가 작업 여부가 달라질 수 있습니다.",
-  },
-  {
-    title: "전원 및 작동 상태",
-    description:
-      "현재 후드가 작동하는지, 소음이나 전원 문제가 있는지 알려주면 교체 상담에 도움이 됩니다.",
-  },
-  {
-    title: "주방 전체 사진",
-    description:
-      "후드뿐 아니라 주변 가구와 벽면, 천장까지 보이는 사진이 있으면 설치 조건을 파악하기 좋습니다.",
+    title: "천장 구조",
+    text:
+      "아일랜드형 후드는 천장 고정과 배기 위치를 확인합니다.",
   },
 ];
-
-/* =========================================
-   정상적인 상담 순서
-========================================= */
-
-const PROCESS = [
-  {
-    title: "기존 후드 사진 확인",
-    description:
-      "제품 전체 모습과 주변 설치 공간을 확인합니다.",
-  },
-  {
-    title: "모델명 및 규격 확인",
-    description:
-      "기존 제품의 형태, 가로 폭과 설치 조건을 확인합니다.",
-  },
-  {
-    title: "배기 및 고정 구조 검토",
-    description:
-      "배기덕트 연결과 상부장, 벽면 또는 천장 구조를 검토합니다.",
-  },
-  {
-    title: "교체 방법 상담",
-    description:
-      "설치 조건에 맞는 교체 제품과 필요한 작업 범위를 안내합니다.",
-  },
-];
-
-/* =========================================
-   FAQ
-========================================= */
 
 const FAQS = [
   {
-    question: "기존 후드 모델을 몰라도 교체 상담이 가능한가요?",
-    answer:
-      "가능합니다. 기존 후드 전체 사진과 제품 폭, 설치 공간이 보이는 사진을 준비하면 기본적인 제품 형태를 확인할 수 있습니다. 정확한 호환 여부는 추가 확인이 필요할 수 있습니다.",
+    q: "오래된 후드도 교체할 수 있나요?",
+    a:
+      "기존 제품 규격과 설치 구조를 확인한 뒤 교체 가능 여부를 검토할 수 있습니다.",
   },
   {
-    question: "다른 브랜드의 후드로 교체할 수 있나요?",
-    answer:
-      "기존 설치 공간과 고정 방식, 배기 연결 조건이 맞는다면 다른 브랜드 제품도 검토할 수 있습니다. 단순히 제품 폭이 같다는 이유만으로 호환된다고 판단해서는 안 됩니다.",
+    q: "다른 브랜드 후드로 바꿀 수 있나요?",
+    a:
+      "제품 폭과 설치 공간, 배기 규격이 맞는 경우 다른 브랜드 제품도 검토할 수 있습니다.",
   },
   {
-    question: "오래된 후황도 교체할 수 있나요?",
-    answer:
-      "기존 제품이 단종되었더라도 대체 제품을 검토할 수 있습니다. 설치 공간, 배기구 위치와 전원 조건을 확인해야 합니다.",
+    q: "모델명을 모르는데 상담이 가능한가요?",
+    a:
+      "후드 전체 사진과 제품 가로 폭, 설치 공간 사진이 있으면 기본적인 형태를 확인하는 데 도움이 됩니다.",
   },
   {
-    question: "후드 교체 시 상부장도 철거해야 하나요?",
-    answer:
-      "반드시 그런 것은 아닙니다. 기존 가구를 유지하면서 교체할 수 있는 경우도 있지만 제품 규격이나 고정 구조가 다르면 추가 작업이 필요할 수 있습니다.",
+    q: "빌트인후드도 교체할 수 있나요?",
+    a:
+      "상부장 내부 공간과 기존 제품 규격을 확인해 교체 가능 여부를 검토합니다.",
   },
   {
-    question: "아일랜드후드도 교체할 수 있나요?",
-    answer:
-      "천장 고정 구조와 배기덕트, 전원 위치를 확인한 뒤 교체 가능 여부를 검토합니다. 일반 슬림후드와 설치 방식이 다릅니다.",
+    q: "후드 교체 전 어떤 사진이 필요한가요?",
+    a:
+      "후드 전체 사진과 모델명 라벨, 주변 상부장이나 벽면이 보이는 사진을 준비하면 좋습니다.",
   },
   {
-    question: "침니후드 교체 시 주의할 점은 무엇인가요?",
-    answer:
-      "벽면 고정 상태, 설치 높이, 장식 커버 규격과 배기덕트 연결을 확인해야 합니다. 기존 브래킷을 그대로 사용할 수 있는지도 검토가 필요합니다.",
+    q: "침니후드도 교체 가능한가요?",
+    a:
+      "벽면 고정 상태와 설치 높이, 배기 구조를 확인한 뒤 교체 조건을 검토합니다.",
   },
   {
-    question: "후드가 시끄러우면 무조건 교체해야 하나요?",
-    answer:
-      "그렇지는 않습니다. 팬이나 모터 문제 외에 고정 상태나 배기덕트 진동이 원인일 수도 있습니다. 상태를 확인한 후 교체 필요성을 판단하는 것이 좋습니다.",
+    q: "아일랜드후드는 무엇을 확인하나요?",
+    a:
+      "천장 고정 구조와 전원 위치, 배기덕트 연결 상태를 함께 확인합니다.",
   },
 ];
 
-/* =========================================
-   지역별 콘텐츠 선택
-   무작위 문장 변형 대신 실용적인 주제 선택
-
-   주의:
-   실제 지역별 시공 이력은 별도 데이터가
-   확인된 경우에만 추가해야 합니다.
-========================================= */
-
-function getPageFocus(region: string, district: string) {
-  const key = `${region}/${district}`;
-
-  let value = 0;
-
-  for (let i = 0; i < key.length; i += 1) {
-    value = (value * 31 + key.charCodeAt(i)) >>> 0;
-  }
-
-  return value % HOOD_GUIDES.length;
-}
-
-/* =========================================
-   메타데이터
-========================================= */
+/* =========================================================
+   METADATA
+========================================================= */
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { region, district } = await params;
 
-  const regionData = getRegion(region);
-  const districtData = getDistrict(region, district);
+  const regionData =
+    getRegion(region);
+
+  const districtData =
+    getDistrict(region, district);
 
   if (!regionData || !districtData) {
     return {
@@ -333,29 +517,39 @@ export async function generateMetadata({
     };
   }
 
-  const location = `${regionData.name} ${districtData.name}`;
-  const canonical = `${SITE.url}/area/${region}/${district}`;
+  const name =
+    districtData.name;
 
-  const focus = HOOD_GUIDES[getPageFocus(region, district)];
+  const seed =
+    hashString(`${region}-${district}-${name}`);
 
-  const title = `${districtData.name} 주방후드 교체 | 후드의정석`;
+  const title =
+    buildTitle(name, seed);
 
   const description =
-    `${location} 주방후드·렌지후드 교체 상담. ` +
-    `${focus.title} 설치 조건과 기존 제품 규격, ` +
-    `배기덕트 및 교체 전 확인사항을 안내합니다.`;
+    buildDescription(name, seed);
+
+  const caseImage =
+    pick(CASE_IMAGES, seed, 15);
+
+  const canonical =
+    `${SITE.url}/area/${region}/${district}`;
 
   return {
     title: {
       absolute: title,
     },
+
     description,
+
     alternates: {
       canonical,
     },
+
     robots: {
       index: true,
       follow: true,
+
       googleBot: {
         index: true,
         follow: true,
@@ -364,6 +558,7 @@ export async function generateMetadata({
         "max-video-preview": -1,
       },
     },
+
     openGraph: {
       type: "website",
       locale: "ko_KR",
@@ -371,174 +566,349 @@ export async function generateMetadata({
       title,
       description,
       url: canonical,
+
       images: [
         {
-          url: `${SITE.url}${IMAGES.kitchen.src}`,
-          alt: IMAGES.kitchen.alt,
+          url:
+            `${SITE.url}${caseImage.src}`,
+          alt:
+            caseImage.alt,
         },
       ],
     },
   };
 }
 
-/* =========================================
-   공통 카드
-========================================= */
-
-function InfoCard({
-  title,
-  description,
-  dark = false,
-}: {
-  title: string;
-  description: string;
-  dark?: boolean;
-}) {
-  return (
-    <article
-      style={{
-        background: dark ? "#171717" : "#fff",
-        color: dark ? "#fff" : "#171717",
-        border: dark ? "none" : "1px solid #e7e3dc",
-        borderRadius: 12,
-        padding: 23,
-      }}
-    >
-      <h3
-        style={{
-          fontSize: 18,
-          lineHeight: 1.5,
-          margin: "0 0 12px",
-        }}
-      >
-        {title}
-      </h3>
-      <p
-        style={{
-          color: dark ? "#ccc" : "#626262",
-          fontSize: 14,
-          lineHeight: 1.9,
-          margin: 0,
-        }}
-      >
-        {description}
-      </p>
-    </article>
-  );
-}
-
-/* =========================================
-   지역별 개별페이지
-========================================= */
+/* =========================================================
+   PAGE
+========================================================= */
 
 export default async function DistrictPage({
   params,
 }: PageProps) {
-  const { region, district } = await params;
+  const { region, district } =
+    await params;
 
-  const regionData = getRegion(region);
-  const districtData = getDistrict(region, district);
+  const regionData =
+    getRegion(region);
+
+  const districtData =
+    getDistrict(region, district);
 
   if (!regionData || !districtData) {
     notFound();
   }
 
-  const name = districtData.name;
-  const location = `${regionData.name} ${name}`;
-  const pageUrl = `${SITE.url}/area/${region}/${district}`;
+  const name =
+    districtData.name;
 
-  const focusIndex = getPageFocus(region, district);
-  const focus = HOOD_GUIDES[focusIndex];
+  const location =
+    `${regionData.name} ${name}`;
 
-  const relatedGuides = [
-    focus,
-    ...HOOD_GUIDES.filter((item) => item.id !== focus.id),
-  ];
+  const pageUrl =
+    `${SITE.url}/area/${region}/${district}`;
 
-  const otherDistricts = regionData.districts.filter(
-    (item) => item.slug !== district
-  );
+  const seed =
+    hashString(`${region}-${district}-${name}`);
 
-  /* =====================================
-     구조화 데이터
-  ===================================== */
+  const pageTitle =
+    buildTitle(name, seed);
+
+  const h1 =
+    pick(
+      H1_TEMPLATES,
+      seed,
+      3
+    )(name);
+
+  const heroSubtitle =
+    pick(
+      HERO_SUBTITLES,
+      seed,
+      5
+    );
+
+  const intro =
+    pick(
+      INTRO_TEMPLATES,
+      seed,
+      7
+    )(location);
+
+  const detail =
+    pick(
+      DETAIL_TEMPLATES,
+      seed,
+      9
+    )(name);
+
+  const caseImage =
+    pick(
+      CASE_IMAGES,
+      seed,
+      15
+    );
+
+  const consultStart =
+    pick(
+      CONSULT_STARTS,
+      seed,
+      17
+    )(name);
+
+  const consultMiddle =
+    pick(
+      CONSULT_MIDDLES,
+      seed,
+      19
+    );
+
+  const workDetail =
+    pick(
+      WORK_DETAILS,
+      seed,
+      21
+    );
+
+  const consultEnd =
+    pick(
+      CONSULT_ENDS,
+      seed,
+      23
+    );
+
+  const pageHoodTypes =
+    rotate(
+      HOOD_TYPES,
+      seed % HOOD_TYPES.length
+    );
+
+  const pageChecks =
+    rotate(
+      CHECKS,
+      seed % CHECKS.length
+    ).slice(0, 4);
+
+  const pageFaqs =
+    rotate(
+      FAQS,
+      seed % FAQS.length
+    ).slice(0, 5);
+
+  const otherDistricts =
+    rotate(
+      regionData.districts.filter(
+        (item) =>
+          item.slug !== district
+      ),
+      seed %
+        Math.max(
+          regionData.districts.length,
+          1
+        )
+    );
 
   const schema = {
-    "@context": "https://schema.org",
+    "@context":
+      "https://schema.org",
+
     "@graph": [
       {
-        "@type": "WebPage",
-        "@id": `${pageUrl}#webpage`,
-        url: pageUrl,
-        name: `${name} 주방후드 교체`,
+        "@type":
+          "WebPage",
+
+        "@id":
+          `${pageUrl}#webpage`,
+
+        url:
+          pageUrl,
+
+        name:
+          pageTitle,
+
         description:
-          `${location} 주방후드 교체와 설치 전 확인사항 안내`,
-        inLanguage: "ko-KR",
+          buildDescription(
+            name,
+            seed
+          ),
+
+        inLanguage:
+          "ko-KR",
+
         breadcrumb: {
-          "@id": `${pageUrl}#breadcrumb`,
+          "@id":
+            `${pageUrl}#breadcrumb`,
         },
+
         mainEntity: {
-          "@id": `${pageUrl}#service`,
+          "@id":
+            `${pageUrl}#service`,
+        },
+
+        primaryImageOfPage: {
+          "@id":
+            `${pageUrl}#image`,
         },
       },
+
       {
-        "@type": "Service",
-        "@id": `${pageUrl}#service`,
-        name: `${name} 주방후드 교체 상담`,
-        serviceType: "주방후드 교체",
-        description:
-          `${location} 주방후드·렌지후드 교체 및 설치 조건 상담`,
+        "@type":
+          "ImageObject",
+
+        "@id":
+          `${pageUrl}#image`,
+
+        url:
+          `${SITE.url}${caseImage.src}`,
+
+        contentUrl:
+          `${SITE.url}${caseImage.src}`,
+
+        caption:
+          caseImage.caption,
+      },
+
+      {
+        "@type":
+          "Service",
+
+        "@id":
+          `${pageUrl}#service`,
+
+        name:
+          `${name} 주방후드 교체 상담`,
+
+        serviceType:
+          "주방후드 교체",
+
         provider: {
-          "@type": "Organization",
-          name: SITE.name,
-          url: SITE.url,
-          telephone: PHONE,
+          "@type":
+            "Organization",
+
+          name:
+            SITE.name,
+
+          url:
+            SITE.url,
+
+          telephone:
+            SITE.phone,
         },
+
         areaServed: {
-          "@type": "AdministrativeArea",
-          name: location,
+          "@type":
+            "AdministrativeArea",
+
+          name:
+            location,
         },
-        url: pageUrl,
+
+        url:
+          pageUrl,
       },
+
       {
-        "@type": "BreadcrumbList",
-        "@id": `${pageUrl}#breadcrumb`,
+        "@type":
+          "BreadcrumbList",
+
+        "@id":
+          `${pageUrl}#breadcrumb`,
+
         itemListElement: [
           {
-            "@type": "ListItem",
-            position: 1,
-            name: "홈",
-            item: SITE.url,
+            "@type":
+              "ListItem",
+
+            position:
+              1,
+
+            name:
+              "홈",
+
+            item:
+              SITE.url,
           },
+
           {
-            "@type": "ListItem",
-            position: 2,
-            name: "전국 지역",
-            item: `${SITE.url}/area`,
+            "@type":
+              "ListItem",
+
+            position:
+              2,
+
+            name:
+              "전국 지역",
+
+            item:
+              `${SITE.url}/area`,
           },
+
           {
-            "@type": "ListItem",
-            position: 3,
-            name: regionData.name,
-            item: `${SITE.url}/area/${region}`,
+            "@type":
+              "ListItem",
+
+            position:
+              3,
+
+            name:
+              regionData.name,
+
+            item:
+              `${SITE.url}/area/${region}`,
           },
+
           {
-            "@type": "ListItem",
-            position: 4,
-            name: `${name} 후드 교체`,
-            item: pageUrl,
+            "@type":
+              "ListItem",
+
+            position:
+              4,
+
+            name:
+              h1,
+
+            item:
+              pageUrl,
           },
         ],
       },
     ],
   };
 
+  const container = {
+    maxWidth:
+      1100,
+
+    margin:
+      "0 auto",
+
+    padding:
+      "0 20px",
+  };
+
+  const grid = {
+    display:
+      "grid",
+
+    gridTemplateColumns:
+      "repeat(auto-fit, minmax(min(100%, 250px), 1fr))",
+
+    gap:
+      14,
+  };
+
   return (
     <main
       style={{
-        minHeight: "100vh",
-        background: "#faf9f6",
-        color: "#171717",
+        minHeight:
+          "100vh",
+
+        background:
+          "#faf9f6",
+
+        color:
+          "#171717",
+
         fontFamily:
           "'Pretendard','Noto Sans KR',Arial,sans-serif",
       }}
@@ -546,10 +916,13 @@ export default async function DistrictPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(schema).replace(
-            /</g,
-            "\\u003c"
-          ),
+          __html:
+            JSON.stringify(
+              schema
+            ).replace(
+              /</g,
+              "\\u003c"
+            ),
         }}
       />
 
@@ -557,46 +930,80 @@ export default async function DistrictPage({
 
       <header
         style={{
-          background: "#fff",
-          borderBottom: "1px solid #e9e5de",
-          padding: "17px 20px",
+          background:
+            "#151515",
+
+          color:
+            "#fff",
+
+          padding:
+            "17px 20px",
         }}
       >
         <div
           style={{
             ...container,
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 14,
-            flexWrap: "wrap",
+
+            display:
+              "flex",
+
+            alignItems:
+              "center",
+
+            justifyContent:
+              "space-between",
+
+            gap:
+              15,
           }}
         >
           <Link
             href="/"
             style={{
-              color: "#171717",
-              textDecoration: "none",
-              fontWeight: 900,
-              fontSize: 22,
+              color:
+                "#fff",
+
+              textDecoration:
+                "none",
+
+              fontWeight:
+                900,
+
+              fontSize:
+                21,
             }}
           >
             후드의정석
           </Link>
 
           <a
-            href={PHONE_HREF}
+            href={
+              SITE.phoneHref
+            }
             style={{
-              background: "#171717",
-              color: "#fff",
-              textDecoration: "none",
-              borderRadius: 8,
-              padding: "12px 16px",
-              fontWeight: 800,
-              fontSize: 13,
+              color:
+                "#fff",
+
+              background:
+                "#a78047",
+
+              textDecoration:
+                "none",
+
+              padding:
+                "11px 14px",
+
+              borderRadius:
+                7,
+
+              fontSize:
+                12,
+
+              fontWeight:
+                900,
             }}
           >
-            전화상담 {PHONE}
+            전화상담
           </a>
         </div>
       </header>
@@ -606,25 +1013,43 @@ export default async function DistrictPage({
       <section
         style={{
           background:
-            "linear-gradient(145deg,#121212,#211e1a)",
-          color: "#fff",
-          textAlign: "center",
-          padding: "78px 20px",
+            "linear-gradient(145deg,#111,#25201a)",
+
+          color:
+            "#fff",
+
+          textAlign:
+            "center",
+
+          padding:
+            "75px 20px",
         }}
       >
         <div
           style={{
-            maxWidth: 900,
-            margin: "0 auto",
+            maxWidth:
+              900,
+
+            margin:
+              "0 auto",
           }}
         >
           <p
             style={{
-              color: "#d7b67a",
-              fontWeight: 900,
-              letterSpacing: "2.5px",
-              fontSize: 11,
-              margin: "0 0 15px",
+              color:
+                "#cba266",
+
+              fontSize:
+                10,
+
+              letterSpacing:
+                2.3,
+
+              fontWeight:
+                900,
+
+              margin:
+                "0 0 15px",
             }}
           >
             HOOD MASTER · LOCAL SERVICE
@@ -632,633 +1057,694 @@ export default async function DistrictPage({
 
           <h1
             style={{
-              fontSize: "clamp(32px,6vw,48px)",
-              fontWeight: 900,
-              lineHeight: 1.28,
-              letterSpacing: "-1.5px",
-              margin: "0 0 18px",
+              margin:
+                "0 0 18px",
+
+              fontSize:
+                "clamp(34px,7vw,50px)",
+
+              lineHeight:
+                1.25,
+
+              letterSpacing:
+                "-1.8px",
+
+              fontWeight:
+                900,
             }}
           >
-            {name} 주방후드 교체
+            {h1}
           </h1>
 
           <p
             style={{
-              color: "#ddd",
-              fontSize: 16,
-              lineHeight: 1.95,
-              margin: "0 0 28px",
+              margin:
+                "0 0 26px",
+
+              color:
+                "#d3d3d3",
+
+              fontSize:
+                15,
+
+              lineHeight:
+                1.9,
             }}
           >
-            주방후드 · 렌지후드 · 후황
-            <br />
-            빌트인 · 아일랜드 · 침니후드
+            {heroSubtitle}
           </p>
 
           <a
-            href={PHONE_HREF}
+            href={
+              SITE.phoneHref
+            }
             style={{
-              display: "inline-block",
-              background: "#ab8247",
-              color: "#fff",
-              textDecoration: "none",
-              borderRadius: 10,
-              padding: "16px 27px",
-              fontWeight: 900,
+              display:
+                "inline-block",
+
+              background:
+                "#a78047",
+
+              color:
+                "#fff",
+
+              textDecoration:
+                "none",
+
+              padding:
+                "15px 24px",
+
+              borderRadius:
+                8,
+
+              fontWeight:
+                900,
             }}
           >
-            후드 교체 전화상담
+            {name} 후드 교체 전화상담
           </a>
         </div>
       </section>
 
-      {/* MAIN CONTENT */}
+      {/* BODY */}
 
-      <section
+      <div
         style={{
           ...container,
-          paddingTop: 40,
-          paddingBottom: 70,
+
+          paddingTop:
+            39,
+
+          paddingBottom:
+            70,
         }}
       >
-        {/* BREADCRUMB */}
-
         <nav
-          aria-label="현재 위치"
           style={{
-            color: "#797979",
-            fontSize: 13,
-            lineHeight: 2,
-            marginBottom: 32,
+            color:
+              "#777",
+
+            fontSize:
+              12,
+
+            marginBottom:
+              30,
           }}
         >
-          <Link href="/">홈</Link>
+          <Link href="/">
+            홈
+          </Link>
+
           {" / "}
-          <Link href="/area">전국 지역</Link>
+
+          <Link href="/area">
+            전국
+          </Link>
+
           {" / "}
-          <Link href={`/area/${region}`}>
+
+          <Link
+            href={`/area/${region}`}
+          >
             {regionData.name}
           </Link>
+
           {" / "}
+
           {name}
         </nav>
 
-        {/* INTRO */}
-
-        <section style={{ marginBottom: 50 }}>
+        <section
+          style={{
+            marginBottom:
+              42,
+          }}
+        >
           <h2
             style={{
-              fontSize: 29,
-              lineHeight: 1.45,
-              margin: "0 0 20px",
+              fontSize:
+                28,
+
+              lineHeight:
+                1.4,
+
+              margin:
+                "0 0 18px",
             }}
           >
-            {name} 후드 교체 전 확인해야 할 사항
+            {name}에서 후드를 교체하기 전에
           </h2>
 
           <p
             style={{
-              color: "#515151",
-              fontSize: 15,
-              lineHeight: 2,
-              margin: "0 0 18px",
+              color:
+                "#555",
+
+              fontSize:
+                15,
+
+              lineHeight:
+                2,
+
+              margin:
+                "0 0 18px",
             }}
           >
-            {location}에서 주방후드 교체를 준비하고
-            있다면 새 제품을 구매하기 전에 기존
-            후드의 설치 조건을 확인하는 것이
-            중요합니다. 후드의 가로 폭뿐 아니라
-            주방가구 내부 공간, 고정 방식,
-            배기덕트 연결 위치에 따라 교체
-            가능한 제품이 달라질 수 있습니다.
+            {intro}
           </p>
 
           <p
             style={{
-              color: "#515151",
-              fontSize: 15,
-              lineHeight: 2,
-              margin: 0,
+              color:
+                "#555",
+
+              fontSize:
+                15,
+
+              lineHeight:
+                2,
+
+              margin:
+                0,
             }}
           >
-            후드의정석은 기존 제품 사진과 모델명,
-            설치 공간을 바탕으로 교체 조건을
-            상담합니다. 정확한 작업 범위는 실제
-            설치 상태를 확인한 후 판단해야 합니다.
+            {detail}
           </p>
         </section>
 
-        {/* IMAGE */}
+        {/* PHOTO */}
 
         <figure
           style={{
-            background: "#fff",
-            border: "1px solid #e7e3dc",
-            borderRadius: 14,
-            overflow: "hidden",
-            margin: "0 0 50px",
+            margin:
+              "0 0 35px",
+
+            border:
+              "1px solid #e4dfd7",
+
+            borderRadius:
+              14,
+
+            overflow:
+              "hidden",
+
+            background:
+              "#fff",
           }}
         >
           <div
             style={{
-              position: "relative",
-              width: "100%",
-              aspectRatio: "4 / 3",
-              background: "#ececec",
+              position:
+                "relative",
+
+              aspectRatio:
+                "4 / 3",
+
+              background:
+                "#eee",
             }}
           >
             <Image
-              src={IMAGES.kitchen.src}
-              alt={IMAGES.kitchen.alt}
+              src={
+                caseImage.src
+              }
+              alt={
+                caseImage.alt
+              }
               fill
               priority
               sizes="(max-width: 768px) 100vw, 1000px"
               style={{
-                objectFit: "contain",
+                objectFit:
+                  "contain",
               }}
             />
           </div>
 
-          <figcaption style={{ padding: 24 }}>
-            <p
-              style={{
-                color: "#a78047",
-                fontSize: 11,
-                fontWeight: 900,
-                letterSpacing: "1.5px",
-                margin: "0 0 8px",
-              }}
-            >
-              HOOD REPLACEMENT REFERENCE
-            </p>
-
-            <h2
-              style={{
-                fontSize: 23,
-                margin: "0 0 12px",
-              }}
-            >
-              주방후드 교체 참고 이미지
-            </h2>
+          <figcaption
+            style={{
+              padding:
+                23,
+            }}
+          >
+            <strong>
+              {caseImage.caption}
+            </strong>
 
             <p
               style={{
-                color: "#606060",
-                fontSize: 14,
-                lineHeight: 1.95,
-                margin: 0,
+                color:
+                  "#666",
+
+                fontSize:
+                  13,
+
+                lineHeight:
+                  1.85,
+
+                margin:
+                  "10px 0 0",
               }}
             >
-              후드 교체 작업을 이해하기 위한 참고
-              이미지입니다. 해당 지역에서 진행한
-              실제 시공사례를 의미하지 않으며,
-              현장에 따라 제품과 작업 방법이
-              달라질 수 있습니다.
+              후드 종류와 설치 구조를 확인하기 위한
+              참고 이미지입니다. 실제 제품과 작업 방법은
+              현장 조건에 따라 달라질 수 있습니다.
             </p>
           </figcaption>
         </figure>
 
-        {/* FOCUS GUIDE */}
+        {/* CONSULT */}
 
         <section
           style={{
-            background: "#171717",
-            color: "#fff",
-            borderRadius: 15,
-            padding: "32px 27px",
-            marginBottom: 55,
+            background:
+              "#171717",
+
+            color:
+              "#fff",
+
+            borderRadius:
+              14,
+
+            padding:
+              "29px 25px",
+
+            marginBottom:
+              50,
           }}
         >
           <p
             style={{
-              color: "#c89d5f",
-              fontSize: 11,
-              fontWeight: 900,
-              letterSpacing: "1.7px",
-              margin: "0 0 10px",
+              color:
+                "#c89d5f",
+
+              fontSize:
+                10,
+
+              fontWeight:
+                900,
+
+              letterSpacing:
+                1.6,
+
+              margin:
+                "0 0 9px",
             }}
           >
-            INSTALLATION GUIDE
+            CONSULTATION GUIDE
           </p>
 
           <h2
             style={{
-              fontSize: 26,
-              lineHeight: 1.4,
-              margin: "0 0 18px",
+              margin:
+                "0 0 20px",
+
+              fontSize:
+                23,
             }}
           >
-            {name} 후드 교체 안내 · {focus.title}
+            {name} 후드 교체 상담 예시
           </h2>
 
           <p
             style={{
-              color: "#e5e5e5",
-              fontSize: 15,
-              lineHeight: 1.95,
-              margin: "0 0 20px",
-            }}
-          >
-            {focus.summary}
-          </p>
+              color:
+                "#eee",
 
-          <h3
-            style={{
-              color: "#d7b67a",
-              fontSize: 17,
-              margin: "0 0 10px",
+              fontSize:
+                14,
+
+              lineHeight:
+                1.95,
             }}
           >
-            설치 전 확인사항
-          </h3>
+            {consultStart}
+          </p>
 
           <p
             style={{
-              color: "#ddd",
-              fontSize: 14,
-              lineHeight: 1.95,
-              margin: "0 0 20px",
+              color:
+                "#bbb",
+
+              fontSize:
+                14,
+
+              lineHeight:
+                1.95,
             }}
           >
-            {focus.inspection}
+            {consultMiddle}
           </p>
 
-          <h3
+          <div
             style={{
-              color: "#d7b67a",
-              fontSize: 17,
-              margin: "0 0 10px",
+              borderLeft:
+                "3px solid #a78047",
+
+              paddingLeft:
+                15,
+
+              margin:
+                "18px 0",
             }}
           >
-            주의할 점
-          </h3>
+            <p
+              style={{
+                color:
+                  "#ddd",
+
+                fontSize:
+                  14,
+
+                lineHeight:
+                  1.95,
+
+                margin:
+                  0,
+              }}
+            >
+              {workDetail}
+            </p>
+          </div>
 
           <p
             style={{
-              color: "#ddd",
-              fontSize: 14,
-              lineHeight: 1.95,
-              margin: 0,
+              color:
+                "#999",
+
+              fontSize:
+                13,
+
+              lineHeight:
+                1.85,
+
+              margin:
+                0,
             }}
           >
-            {focus.caution}
+            {consultEnd}
           </p>
         </section>
 
-        {/* HOOD TYPES */}
+        {/* TYPE */}
 
-        <section style={{ marginBottom: 55 }}>
-          <h2
-            style={{
-              fontSize: 26,
-              margin: "0 0 22px",
-            }}
-          >
-            주방후드 종류별 교체 조건
+        <section
+          style={{
+            marginBottom:
+              50,
+          }}
+        >
+          <h2>
+            {name}에서 확인하는 후드 종류
           </h2>
 
           <div style={grid}>
-            {relatedGuides.map((item) => (
-              <InfoCard
-                key={item.id}
-                title={item.title}
-                description={`${item.summary} ${item.inspection}`}
-              />
-            ))}
+            {pageHoodTypes.map(
+              (item) => (
+                <article
+                  key={
+                    item.title
+                  }
+                  style={{
+                    background:
+                      "#fff",
+
+                    border:
+                      "1px solid #e3ded6",
+
+                    borderRadius:
+                      10,
+
+                    padding:
+                      21,
+                  }}
+                >
+                  <h3
+                    style={{
+                      margin:
+                        "0 0 9px",
+
+                      fontSize:
+                        17,
+                    }}
+                  >
+                    {item.title}
+                  </h3>
+
+                  <p
+                    style={{
+                      margin:
+                        0,
+
+                      color:
+                        "#666",
+
+                      fontSize:
+                        13,
+
+                      lineHeight:
+                        1.8,
+                    }}
+                  >
+                    {item.text}
+                  </p>
+                </article>
+              )
+            )}
           </div>
         </section>
 
-        {/* PROBLEM GUIDE */}
+        {/* CHECK */}
 
-        <section style={{ marginBottom: 55 }}>
-          <h2
-            style={{
-              fontSize: 26,
-              margin: "0 0 15px",
-            }}
-          >
-            후드 상태에 따른 점검 방법
-          </h2>
-
-          <p
-            style={{
-              color: "#606060",
-              fontSize: 14,
-              lineHeight: 1.9,
-              margin: "0 0 22px",
-            }}
-          >
-            후드가 정상적으로 작동하지 않는다고
-            해서 반드시 전체 교체가 필요한 것은
-            아닙니다. 증상에 따라 확인할 부분이
-            달라집니다.
-          </p>
-
-          <div style={grid}>
-            {SYMPTOM_GUIDES.map((item) => (
-              <article
-                key={item.title}
-                style={{
-                  background: "#fff",
-                  border: "1px solid #e7e3dc",
-                  borderRadius: 12,
-                  padding: 23,
-                }}
-              >
-                <h3
-                  style={{
-                    fontSize: 18,
-                    margin: "0 0 12px",
-                  }}
-                >
-                  {item.title}
-                </h3>
-
-                <p
-                  style={{
-                    color: "#626262",
-                    fontSize: 14,
-                    lineHeight: 1.9,
-                    margin: "0 0 15px",
-                  }}
-                >
-                  {item.description}
-                </p>
-
-                <p
-                  style={{
-                    color: "#96713e",
-                    fontSize: 13,
-                    fontWeight: 800,
-                    lineHeight: 1.8,
-                    margin: 0,
-                  }}
-                >
-                  확인사항: {item.check}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        {/* HOUSING */}
-
-        <section style={{ marginBottom: 55 }}>
-          <h2
-            style={{
-              fontSize: 26,
-              margin: "0 0 22px",
-            }}
-          >
-            {name} 주거공간별 후드 교체 안내
+        <section
+          style={{
+            marginBottom:
+              50,
+          }}
+        >
+          <h2>
+            {name} 후드 교체 전 체크
           </h2>
 
           <div style={grid}>
-            {HOUSING_GUIDES.map((item) => (
-              <InfoCard
-                key={item.title}
-                title={item.title}
-                description={item.description}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* CHECKLIST */}
-
-        <section style={{ marginBottom: 55 }}>
-          <h2
-            style={{
-              fontSize: 26,
-              margin: "0 0 22px",
-            }}
-          >
-            후드 교체 상담 전 체크리스트
-          </h2>
-
-          <div style={grid}>
-            {CHECKLIST.map((item, index) => (
-              <article
-                key={item.title}
-                style={{
-                  background: "#f1ece3",
-                  borderRadius: 12,
-                  padding: 23,
-                }}
-              >
-                <p
+            {pageChecks.map(
+              (item, index) => (
+                <article
+                  key={
+                    item.title
+                  }
                   style={{
-                    color: "#96713e",
-                    fontSize: 12,
-                    fontWeight: 900,
-                    margin: "0 0 10px",
+                    background:
+                      "#efe9df",
+
+                    borderRadius:
+                      10,
+
+                    padding:
+                      21,
                   }}
                 >
-                  CHECK {index + 1}
-                </p>
+                  <small
+                    style={{
+                      color:
+                        "#9a7542",
 
-                <h3
-                  style={{
-                    fontSize: 18,
-                    margin: "0 0 11px",
-                  }}
-                >
-                  {item.title}
-                </h3>
+                      fontWeight:
+                        900,
+                    }}
+                  >
+                    CHECK {index + 1}
+                  </small>
 
-                <p
-                  style={{
-                    color: "#626262",
-                    fontSize: 14,
-                    lineHeight: 1.9,
-                    margin: 0,
-                  }}
-                >
-                  {item.description}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
+                  <h3
+                    style={{
+                      margin:
+                        "9px 0",
+                    }}
+                  >
+                    {item.title}
+                  </h3>
 
-        {/* CONSULTATION */}
+                  <p
+                    style={{
+                      margin:
+                        0,
 
-        <section style={{ marginBottom: 55 }}>
-          <h2
-            style={{
-              fontSize: 26,
-              margin: "0 0 22px",
-            }}
-          >
-            {name} 후드 교체 상담 절차
-          </h2>
+                      color:
+                        "#666",
 
-          <div style={grid}>
-            {PROCESS.map((item, index) => (
-              <article
-                key={item.title}
-                style={{
-                  background: "#171717",
-                  color: "#fff",
-                  borderRadius: 12,
-                  padding: 23,
-                }}
-              >
-                <p
-                  style={{
-                    color: "#d7b67a",
-                    fontSize: 12,
-                    fontWeight: 900,
-                    margin: "0 0 10px",
-                  }}
-                >
-                  STEP {index + 1}
-                </p>
+                      fontSize:
+                        13,
 
-                <h3
-                  style={{
-                    fontSize: 17,
-                    margin: "0 0 10px",
-                  }}
-                >
-                  {item.title}
-                </h3>
-
-                <p
-                  style={{
-                    color: "#ccc",
-                    fontSize: 13,
-                    lineHeight: 1.8,
-                    margin: 0,
-                  }}
-                >
-                  {item.description}
-                </p>
-              </article>
-            ))}
+                      lineHeight:
+                        1.8,
+                    }}
+                  >
+                    {item.text}
+                  </p>
+                </article>
+              )
+            )}
           </div>
         </section>
 
         {/* FAQ */}
 
-        <section style={{ marginBottom: 55 }}>
-          <h2
-            style={{
-              fontSize: 26,
-              margin: "0 0 22px",
-            }}
-          >
-            {name} 후드 교체 자주 묻는 질문
+        <section
+          style={{
+            marginBottom:
+              50,
+          }}
+        >
+          <h2>
+            {name} 후드 교체 FAQ
           </h2>
 
           <div
             style={{
-              display: "grid",
-              gap: 12,
+              display:
+                "grid",
+
+              gap:
+                10,
             }}
           >
-            {FAQS.map((faq) => (
-              <details
-                key={faq.question}
-                style={{
-                  background: "#fff",
-                  border: "1px solid #e7e3dc",
-                  borderRadius: 10,
-                  padding: "20px 22px",
-                }}
-              >
-                <summary
+            {pageFaqs.map(
+              (faq) => (
+                <details
+                  key={
+                    faq.q
+                  }
                   style={{
-                    cursor: "pointer",
-                    fontWeight: 800,
-                    fontSize: 15,
-                    lineHeight: 1.8,
-                  }}
-                >
-                  {faq.question}
-                </summary>
+                    background:
+                      "#fff",
 
-                <p
-                  style={{
-                    color: "#666",
-                    fontSize: 14,
-                    lineHeight: 1.9,
-                    margin: "15px 0 0",
+                    border:
+                      "1px solid #e3ded6",
+
+                    borderRadius:
+                      9,
+
+                    padding:
+                      "18px 20px",
                   }}
                 >
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
+                  <summary
+                    style={{
+                      cursor:
+                        "pointer",
+
+                      fontWeight:
+                        800,
+
+                      lineHeight:
+                        1.7,
+                    }}
+                  >
+                    {faq.q}
+                  </summary>
+
+                  <p
+                    style={{
+                      color:
+                        "#666",
+
+                      lineHeight:
+                        1.85,
+
+                      fontSize:
+                        13,
+
+                      margin:
+                        "13px 0 0",
+                    }}
+                  >
+                    {faq.a}
+                  </p>
+                </details>
+              )
+            )}
           </div>
         </section>
 
-        {/* INTERNAL LINKS */}
+        {/* LINKS */}
 
         <section>
-          <h2
-            style={{
-              fontSize: 24,
-              margin: "0 0 18px",
-            }}
-          >
-            {regionData.name} 다른 지역 후드 교체
+          <h2>
+            {regionData.name} 다른 지역
           </h2>
 
           <div
             style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 9,
+              display:
+                "flex",
+
+              flexWrap:
+                "wrap",
+
+              gap:
+                8,
             }}
           >
-            {otherDistricts.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/area/${region}/${item.slug}`}
-                style={{
-                  background: "#fff",
-                  border: "1px solid #e5e5e5",
-                  padding: "10px 13px",
-                  borderRadius: 7,
-                  color: "#555",
-                  fontSize: 13,
-                  textDecoration: "none",
-                }}
-              >
-                {item.name} 후드 교체
-              </Link>
-            ))}
-          </div>
+            {otherDistricts.map(
+              (item) => (
+                <Link
+                  key={
+                    item.slug
+                  }
+                  href={`/area/${region}/${item.slug}`}
+                  style={{
+                    background:
+                      "#fff",
 
-          <div style={{ marginTop: 28 }}>
-            <Link
-              href={`/area/${region}`}
-              style={{
-                color: "#96713e",
-                fontWeight: 900,
-                fontSize: 14,
-              }}
-            >
-              ← {regionData.name} 전체 지역 보기
-            </Link>
+                    border:
+                      "1px solid #ddd",
+
+                    borderRadius:
+                      6,
+
+                    padding:
+                      "10px 12px",
+
+                    color:
+                      "#555",
+
+                    textDecoration:
+                      "none",
+
+                    fontSize:
+                      12,
+                  }}
+                >
+                  {item.name} 후드 교체
+                </Link>
+              )
+            )}
           </div>
         </section>
-      </section>
+      </div>
 
       {/* CONTACT */}
 
       <section
         style={{
-          background: "#f0ece4",
-          textAlign: "center",
-          padding: "65px 20px",
+          background:
+            "#ede7dd",
+
+          padding:
+            "62px 20px",
+
+          textAlign:
+            "center",
         }}
       >
         <h2
           style={{
-            fontSize: 28,
-            margin: "0 0 15px",
+            margin:
+              "0 0 13px",
+
+            fontSize:
+              27,
           }}
         >
           {name} 후드 교체 상담
@@ -1266,81 +1752,140 @@ export default async function DistrictPage({
 
         <p
           style={{
-            color: "#555",
-            lineHeight: 1.9,
-            fontSize: 14,
-            margin: "0 0 25px",
+            margin:
+              "0 0 24px",
+
+            color:
+              "#666",
+
+            lineHeight:
+              1.85,
+
+            fontSize:
+              13,
           }}
         >
-          기존 후드 사진과 모델명,
-          <br />
-          설치 지역을 알려주시면
-          <br />
-          교체 상담에 도움이 됩니다.
+          기존 후드 전체 사진과 모델명,
+          설치 지역을 준비해 주세요.
         </p>
 
         <a
-          href={PHONE_HREF}
+          href={
+            SITE.phoneHref
+          }
           style={{
-            display: "inline-block",
-            background: "#171717",
-            color: "#fff",
-            padding: "17px 30px",
-            borderRadius: 9,
-            fontWeight: 900,
-            textDecoration: "none",
+            display:
+              "inline-block",
+
+            background:
+              "#171717",
+
+            color:
+              "#fff",
+
+            textDecoration:
+              "none",
+
+            padding:
+              "16px 27px",
+
+            borderRadius:
+              8,
+
+            fontWeight:
+              900,
           }}
         >
-          전화상담 {PHONE}
+          {SITE.phone}
         </a>
       </section>
 
-      {/* FOOTER */}
-
       <footer
         style={{
-          background: "#151515",
-          color: "#bcbcbc",
-          padding: "30px 20px 110px",
-          textAlign: "center",
-          fontSize: 13,
-          lineHeight: 1.9,
+          background:
+            "#121212",
+
+          color:
+            "#aaa",
+
+          textAlign:
+            "center",
+
+          padding:
+            "29px 20px 105px",
+
+          fontSize:
+            12,
+
+          lineHeight:
+            1.9,
         }}
       >
-        <strong style={{ color: "#fff" }}>
+        <strong
+          style={{
+            color:
+              "#fff",
+          }}
+        >
           후드의정석
         </strong>
 
-        <div>전국 주방후드 교체 상담</div>
-        <div>{PHONE}</div>
         <div>
-          © {new Date().getFullYear()} 후드의정석
+          전국 주방후드 교체 상담
+        </div>
+
+        <div>
+          {SITE.phone}
         </div>
       </footer>
 
-      {/* FIXED CALL */}
-
       <a
-        href={PHONE_HREF}
+        href={
+          SITE.phoneHref
+        }
         aria-label={`${name} 후드 교체 전화상담`}
         style={{
-          position: "fixed",
-          left: 16,
-          right: 16,
-          bottom: 14,
-          zIndex: 50,
-          background: "#a78047",
-          color: "#fff",
-          textAlign: "center",
-          padding: "17px 20px",
-          borderRadius: 12,
-          fontWeight: 900,
-          fontSize: 16,
-          textDecoration: "none",
-          boxShadow: "0 6px 25px rgba(0,0,0,0.18)",
+          position:
+            "fixed",
+
+          zIndex:
+            100,
+
+          left:
+            15,
+
+          right:
+            15,
+
+          bottom:
+            13,
+
+          background:
+            "#a78047",
+
+          color:
+            "#fff",
+
+          padding:
+            "16px",
+
+          borderRadius:
+            10,
+
+          textAlign:
+            "center",
+
+          textDecoration:
+            "none",
+
+          fontWeight:
+            900,
+
+          boxShadow:
+            "0 7px 25px rgba(0,0,0,.22)",
         }}
       >
-        전화상담 바로가기 · {PHONE}
+        전화상담 · {SITE.phone}
       </a>
     </main>
   );
