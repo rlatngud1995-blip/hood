@@ -13,15 +13,15 @@ import { SITE } from "../lib/services";
 const HERO_IMAGES = [
   {
     src: "/12B08037-6AD2-4EF2-AB3F-2F9FAA2EE6A2.png",
-    alt: "주방후드 교체 작업 참고 이미지",
+    alt: "후드의정석 주방후드·렌지후드 교체 시공 이미지",
   },
   {
     src: "/310B47AA-B344-4A17-9160-AC277DBF595E.png",
-    alt: "아일랜드후드 교체 작업 참고 이미지",
+    alt: "후드의정석 아일랜드후드 교체 시공 이미지",
   },
   {
     src: "/10D74E67-C29E-41AD-85D7-64D8092D6C4D.png",
-    alt: "침니후드 교체 작업 참고 이미지",
+    alt: "후드의정석 침니후드 교체 시공 이미지",
   },
 ];
 
@@ -1620,12 +1620,12 @@ export default function HomePage() {
       ====================================================== */}
 
       <section className="hero">
-        <div className="heroMedia" aria-hidden="true">
+        <div className="heroMedia">
           {HERO_IMAGES.map((image, index) => (
             <div className="heroSlide" key={image.src}>
               <Image
                 src={image.src}
-                alt=""
+                alt={image.alt}
                 fill
                 priority={index === 0}
                 sizes="100vw"
