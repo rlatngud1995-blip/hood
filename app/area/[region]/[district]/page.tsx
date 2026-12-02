@@ -10,6 +10,20 @@ import {
 } from "../../../../lib/regions";
 
 import { SITE } from "../../../../lib/services";
+import { localGen, type Angle } from "../../../../lib/localgen";
+import LocalGenBlock from "../../../../components/LocalGenBlock";
+
+const HOOD_ANGLE: Angle = {
+  focus: ["기존 후드 가로 폭과 모델명", "배기덕트 연결 상태", "상부장 구조와 고정 방식", "후드 형태(슬림·빌트인·침니·아일랜드)"],
+  prep: ["후드 정면", "후드 아래 쿡탑과 상부장", "제품 옆면 모델명 라벨", "덕트 연결부"],
+  risk: ["쿡탑보다 좁은 후드를 달아 가장자리 연기를 놓치는 경우", "찢어진 덕트를 그대로 두어 새 후드도 흡입력이 약한 경우", "상부장 폭과 맞지 않는 제품을 먼저 사 오는 경우"],
+  result: ["흡입력이 살아난 새 후드로", "조용한 새 후드로", "덕트까지 정리된 상태로"],
+  sites: ["배기덕트", "상부장", "역류 방지 댐퍼", "후드 필터"],
+};
+
+function hoodGen(regionName: string, districtName: string, key: string) {
+  return localGen({ brand: SITE.name, phone: SITE.phone, service: "주방후드 교체", angle: HOOD_ANGLE, region: regionName, district: districtName, key });
+}
 
 type PageProps = {
   params: Promise<{
@@ -523,11 +537,9 @@ export async function generateMetadata({
   const seed =
     hashString(`${region}-${district}-${name}`);
 
-  const title =
-    buildTitle(name, seed);
-
-  const description =
-    buildDescription(name, seed);
+  const lg = hoodGen(regionData.name, name, `${region}/${district}`);
+  const title = lg.title;
+  const description = lg.description;
 
   const caseImage =
     pick(CASE_IMAGES, seed, 15);
@@ -1799,6 +1811,8 @@ export default async function DistrictPage({
           {SITE.phone}
         </a>
       </section>
+
+      <LocalGenBlock c={hoodGen(regionData.name, districtData.name, `${region}/${district}`)} />
 
       <footer
         style={{
