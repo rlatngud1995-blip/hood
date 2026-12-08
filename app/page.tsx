@@ -1606,6 +1606,7 @@ export default function HomePage() {
             <a href="#service">전문시공</a>
             <a href="#check">교체 전 확인</a>
             <a href="#area">시공지역</a>
+            <Link href="/guide">교체 가이드</Link>
             <a href="#faq">자주 묻는 질문</a>
 
             <a href={SITE.phoneHref} className="headerCall">
@@ -2074,6 +2075,10 @@ export default function HomePage() {
 
             <Link href="/services/chimney-hood">
               침니후드
+            </Link>
+
+            <Link href="/guide">
+              후드 교체 가이드
             </Link>
 
             <Link href="/area">

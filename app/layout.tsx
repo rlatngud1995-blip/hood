@@ -97,6 +97,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
+      <head>
+        <link rel="alternate" type="application/rss+xml" title="후드의정석 RSS" href="/feed.xml" />
+      </head>
       <body>{children}</body>
     </html>
   );

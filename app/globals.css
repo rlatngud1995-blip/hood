@@ -340,3 +340,45 @@ a {
     padding: 75px 20px;
   }
 }
+
+/* ===== 하위 페이지 공통 (av-) ===== */
+.av { min-height: 100vh; background: #faf9f6; color: #1d1c1a; font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+.av-wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+.av-header { background: #fff; border-bottom: 1px solid #e9e5de; }
+.av-header-in { display: flex; align-items: center; gap: 18px; min-height: 62px; }
+.av-logo { font-size: 20px; font-weight: 900; letter-spacing: -0.5px; white-space: nowrap; }
+.av-nav { display: flex; gap: 16px; margin-left: auto; font-size: 14px; font-weight: 700; color: #57524a; }
+.av-tel { background: #171717; color: #fff; border-radius: 8px; padding: 10px 14px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+.av-hero { background: #171512; color: #fff; padding: 26px 0 44px; }
+.av-crumb { font-size: 13px; color: #b5aea3; margin-bottom: 30px; }
+.av-hero h1 { margin: 0; font-size: clamp(30px, 7vw, 46px); line-height: 1.25; letter-spacing: -1.2px; font-weight: 900; }
+.av-sub { margin: 12px 0 0; font-size: clamp(17px, 4.4vw, 21px); line-height: 1.6; color: #dcbc84; font-weight: 700; }
+.av-body { padding-top: 34px; padding-bottom: 60px; }
+.av-body h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.45; letter-spacing: -0.4px; font-weight: 800; }
+.av-body p { margin: 0; font-size: 16px; line-height: 1.85; color: #45413a; }
+.av-body section { margin-bottom: 34px; }
+.av-answer .av-leadtext { font-size: 18px; line-height: 1.85; color: #1d1c1a; font-weight: 600; }
+.av-local p + p { margin-top: 10px; }
+.av-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.av-links a { display: block; padding: 10px 14px; background: #fff; border: 1px solid #e2dcd1; border-radius: 8px; font-size: 15px; font-weight: 700; }
+.av-photo { margin: 0 0 38px; }
+.av-photo img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.av-photo figcaption { margin-top: 8px; font-size: 13px; color: #7a746a; }
+.av-faq { background: #f0ebe1; border-radius: 14px; padding: 26px 22px; }
+.av-faq > div + div { margin-top: 24px; }
+.av-faq h2 { font-size: 18px; }
+.av-table { overflow-x: auto; }
+.av-table table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 15px; line-height: 1.6; background: #fff; }
+.av-table th, .av-table td { border: 1px solid #e2dcd1; padding: 12px; text-align: left; vertical-align: top; }
+.av-table thead th { background: #f0ebe1; }
+.av-list { margin: 0; padding-left: 22px; font-size: 16px; line-height: 1.85; color: #45413a; }
+.av-list li + li { margin-top: 8px; }
+.av-footer { background: #121110; color: #a39c91; padding: 34px 0 104px; font-size: 14px; }
+.av-footer strong { color: #fff; font-size: 17px; }
+.av-footer p { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.av-callbar { position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 50; max-width: 828px; margin: 0 auto; background: #8f6a35; color: #fff; text-align: center; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 800; }
+@media (max-width: 560px) {
+  .av-header-in { gap: 12px; }
+  .av-nav { gap: 12px; font-size: 13px; }
+  .av-tel { display: none; }
+}

@@ -1,60 +1,15 @@
 import type { MetadataRoute } from "next";
-
-import {
-  regions,
-  getAllDistricts,
-} from "../lib/regions";
-
+import { UPDATED, plans } from "../lib/pageplan";
+import { servicePages } from "../lib/servicepages";
 import { SITE } from "../lib/services";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = SITE.url.replace(/\/$/, "");
-
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/area`,
-      changeFrequency: "weekly",
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/services/kitchen-hood`,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/services/island-hood`,
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/services/chimney-hood`,
-      changeFrequency: "monthly",
-      priority: 0.85,
-    },
-  ];
-
-  const regionPages: MetadataRoute.Sitemap =
-    regions.map((region) => ({
-      url: `${baseUrl}/area/${region.slug}`,
-      changeFrequency: "monthly",
-      priority: 0.82,
-    }));
-
-  const districtPages: MetadataRoute.Sitemap =
-    getAllDistricts().map((item) => ({
-      url: `${baseUrl}/area/${item.regionSlug}/${item.districtSlug}`,
-      changeFrequency: "monthly",
-      priority: 0.78,
-    }));
-
+  const page = (path: string, priority: number) => ({ url: `${SITE.url}${path}`, lastModified: UPDATED, priority });
   return [
-    ...staticPages,
-    ...regionPages,
-    ...districtPages,
+    page("", 1),
+    ...servicePages.map((s) => page(`/services/${s.slug}`, 0.9)),
+    page("/guide", 0.9),
+    page("/area", 0.8),
+    ...plans.map((p) => page(p.path, p.path.split("/").length === 3 ? 0.8 : 0.7)),
   ];
 }
