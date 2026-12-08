@@ -558,6 +558,7 @@ export const LOCAL: Record<string, Local> = {
 
 /* 동네 특징을 제목에 쓰는 페이지 */
 export const HOOKS: Record<string, string> = {
+  "gyeongnam/hamyang": "개평 고택과 마천 산촌의 부엌",
   "gyeonggi/gunpo": "산본 단지와 금정 구시가지",
   "jeonnam/haenam": "땅끝 송지까지 이어지는 들녘",
   "gyeongbuk/yecheon": "호명 신도시와 금당실 돌담집",
